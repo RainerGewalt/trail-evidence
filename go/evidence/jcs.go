@@ -7,10 +7,12 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/gowebpki/jcs"
+	"github.com/RainerGewalt/trail-evidence/go/internal/jcs"
 )
 
-// Canonicalize returns the RFC 8785 (JCS) form of already encoded JSON.
+// Canonicalize returns the RFC 8785 (JCS) form of already encoded JSON. It
+// uses internal/jcs, the canonicaliser of github.com/gowebpki/jcs with object
+// members sorted in O(n log n) instead of by insertion.
 func Canonicalize(raw []byte) ([]byte, error) {
 	if len(bytes.TrimSpace(raw)) == 0 {
 		return nil, fmt.Errorf("jcs: empty input")

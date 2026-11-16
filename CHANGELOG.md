@@ -6,6 +6,38 @@ tagged. Until then the record format is a draft and may change.
 
 ## Unreleased
 
+No hash changes: a journal whose records keep the rules below verifies as
+before.
+
+### Fixed
+
+- **Exact member names** (`SPEC.md` section 6.3, step 3). Member names of
+  the record and of its typed sub-objects are compared exactly, code point
+  for code point after escapes are decoded. A name that differs from a
+  defined one only in case or by Unicode folding is an unknown member: the
+  record is `schema_invalid` and takes no part in the chain. Before, the Go
+  verifier and the GitHub Action read such a name as the defined member and
+  could accept a record that Python and the browser verifier reject.
+- **Member types in typed sub-objects.** In the Go verifier and the Action,
+  a null element in `actor.roles` or `redaction.fields` is
+  `schema_invalid` at decode level, and a missing `redaction.fields` or an
+  empty `time.occurred_at`, `time.read_at` or `policy.status` is
+  `schema_invalid` at step 4, as in Python and the browser verifier.
+  Before, Go accepted them.
+- **Null members** (`SPEC.md` section 3.2). A member of the record other
+  than `payload`, and a member of a typed sub-object, must not be `null`,
+  whether it is required or optional. A null optional member of `time`,
+  `actor` or `policy` is now `schema_invalid` at step 4 in all three
+  verifiers; before, all three read it as absent and accepted the record.
+- **Go canonicalisation** sorts the members of an object once
+  (`go/internal/jcs`, derived from `gowebpki/jcs` v1.0.1). The output is
+  byte for byte the same; the time no longer grows quadratically with the
+  number of members of an object. No verdict changes.
+- **Browser verifier:** a record line is trimmed of JSON white space by an
+  index loop instead of a regular expression, so the time no longer grows
+  quadratically with a run of white space inside the line. No verdict
+  changes.
+
 ## 0.2.2 - 2026-11-14
 
 Fixes to how the verifiers read a journal and what they report. No hash

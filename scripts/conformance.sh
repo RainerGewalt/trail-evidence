@@ -75,6 +75,8 @@ MANDATORY_STREAMS = {
     "member-name-skip.jsonl": "a record with a case or fold variant of a member name takes no part in the chain",
     "member-name-signature.jsonl": "a case or fold variant of signature.sig is schema_invalid, with and without a key",
     "member-name-controls.jsonl": "every defined sub-object member, and case pairs in payload and context, stay valid",
+    "nested-types.jsonl": "a null in an array of strings is a decode error; an empty timestamp, status or missing redaction.fields is not",
+    "nested-types-controls.jsonl": "empty arrays of strings and every typed member set stay valid",
 }
 
 

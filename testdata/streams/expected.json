@@ -1721,6 +1721,123 @@
       ]
     },
     {
+      "file": "nested-types.jsonl",
+      "description": "Members of typed sub-objects with a wrong type or an empty value, each in a stream of two records: record 0 carries the defect and is sealed over its own bytes, record 1 links to it. An array of strings must hold strings only, so a null element is a wrong type and found at decode level (SPEC.md section 6.3, step 3): record 0 takes no part in the chain and record 1 is unknown (seq_gap). redaction.fields is required, and time.occurred_at, time.read_at and policy.status, when present, must match their rule; an empty string does not. These are found at step 4: record 0 keeps its position and record 1 is valid. Records 0 and 1: actor.roles with a null element (decode level, record 1 unknown). Records 2 and 3: actor.roles with a string and a null element (decode level, record 1 unknown). Records 4 and 5: redaction.fields with a null element (decode level, record 1 unknown). Records 6 and 7: redaction.fields null (step 4, record 1 valid). Records 8 and 9: redaction without fields (step 4, record 1 valid). Records 10 and 11: time.occurred_at empty (step 4, record 1 valid). Records 12 and 13: time.read_at empty (step 4, record 1 valid). Records 14 and 15: policy.status empty (step 4, record 1 valid).",
+      "verdict": "invalid",
+      "ok": false,
+      "exit_code": 1,
+      "records": 16,
+      "restarts": 0,
+      "findings": [
+        {
+          "index": 0,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 1,
+          "class": "seq_gap"
+        },
+        {
+          "index": 2,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 3,
+          "class": "seq_gap"
+        },
+        {
+          "index": 4,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 5,
+          "class": "seq_gap"
+        },
+        {
+          "index": 6,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 8,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 10,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 12,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 14,
+          "class": "schema_invalid"
+        }
+      ],
+      "states": [
+        "invalid",
+        "unknown",
+        "invalid",
+        "unknown",
+        "invalid",
+        "unknown",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid"
+      ],
+      "profile_states": [
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    {
+      "file": "nested-types-controls.jsonl",
+      "description": "Positive control for nested-types.jsonl, each a stream of two records: every typed member set (records 0 and 1), an empty actor.roles (2 and 3) and an empty redaction.fields (4 and 5). Every record is valid.",
+      "verdict": "valid",
+      "ok": true,
+      "exit_code": 0,
+      "records": 6,
+      "restarts": 0,
+      "findings": [],
+      "states": [
+        "valid",
+        "valid",
+        "valid",
+        "valid",
+        "valid",
+        "valid"
+      ],
+      "profile_states": [
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    {
       "file": "tail-truncated.jsonl",
       "description": "The first two of the four records of examples/transfer-worker.jsonl: the last two were cut off. The remaining records still link to each other, so the journal is valid. Nothing in a journal shows that records are missing at its end (SPEC.md section 6.6).",
       "verdict": "valid",

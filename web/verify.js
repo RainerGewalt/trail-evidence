@@ -425,7 +425,23 @@
   // line and reports a line that is not UTF-8.
 
   const MAX_DEPTH = 64;
-  const JSON_WS_TRIM_RE = /^[ \t\n\r]+|[ \t\n\r]+$/g;
+
+  /** JSON white space (RFC 8259): space, tab, line feed, carriage return. */
+  const isJsonSpace = (c) => c === 0x20 || c === 0x09 || c === 0x0a || c === 0x0d;
+
+  /**
+   * Removes JSON white space from both ends of t. An index loop, not a
+   * regular expression: an anchored pattern such as /[ \t\n\r]+$/ is retried
+   * at every position of a white space run inside the line and costs time
+   * quadratic in the length of the run.
+   */
+  function trimJsonSpace(t) {
+    let i = 0;
+    let j = t.length;
+    while (i < j && isJsonSpace(t.charCodeAt(i))) i++;
+    while (j > i && isJsonSpace(t.charCodeAt(j - 1))) j--;
+    return i === 0 && j === t.length ? t : t.slice(i, j);
+  }
 
   /** Deepest nesting of objects and arrays, counting brackets outside strings. */
   function nestingDepth(t) {
@@ -1289,7 +1305,7 @@
     let index = -1;
     for (let i = 0; i < lines.length; i++) {
       // Only JSON white space makes a line blank (SPEC.md section 2).
-      const trimmed = lines[i] === null ? null : lines[i].replace(JSON_WS_TRIM_RE, "");
+      const trimmed = lines[i] === null ? null : trimJsonSpace(lines[i]);
       if (trimmed === "") continue;
       const line = i + 1;
       index++;
@@ -1475,7 +1491,7 @@
     MAX_DEPTH, parseRecordLine, journalLines,
     parseSeq, decodeProblems, validateStructure, checkRecord, verifyRecord, verifyStream, summary, coverage, exitCode, reportToJSON, findingToJSON,
     profiles, validateProfilePayload, compileProfileSchema,
-    json: { memberSpans, arrayItems, scanValue, unsafeIntegers },
+    json: { memberSpans, arrayItems, scanValue, unsafeIntegers, trimJsonSpace },
     bytes: { hex, fromHex, base64urlDecode },
   };
 });

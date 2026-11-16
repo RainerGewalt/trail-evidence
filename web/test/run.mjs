@@ -445,6 +445,17 @@ async function testSchemaGate() {
   delete noPayload.payload;
   const r = await te.verifyRecord(JSON.stringify(noPayload));
   check(r.record !== null && r.findings.every((f) => f.class === te.SCHEMA_INVALID), "missing payload keeps the record for chain checks");
+  // Trimming a line removes JSON white space at both ends only, and keeps
+  // white space inside the line and any other white space character.
+  const ws = String.fromCharCode(0x20, 0x09, 0x0a, 0x0d);
+  const nbsp = String.fromCharCode(0xa0), vt = String.fromCharCode(0x0b);
+  const trims = [
+    ["", ""], [ws, ""], [ws + "{}" + ws, "{}"], ["{" + ws.repeat(1000) + "}", "{" + ws.repeat(1000) + "}"],
+    [ws + "{" + ws + "}", "{" + ws + "}"], [nbsp + "{}", nbsp + "{}"], ["{}" + vt, "{}" + vt], [vt + ws, vt],
+  ];
+  for (const [input, want] of trims) {
+    eq(te.json.trimJsonSpace(input), want, `trimJsonSpace(${JSON.stringify(input).slice(0, 40)})`);
+  }
   // seq forms: usable or not, legacy notice or not.
   const text = JSON.stringify(base);
   const forms = [

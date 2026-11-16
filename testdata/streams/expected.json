@@ -1839,12 +1839,12 @@
     },
     {
       "file": "nested-null.jsonl",
-      "description": "null as the value of a member, each in a stream of two records: record 0 carries the null and is sealed over its own bytes, record 1 links to it. No member of the record or of a typed sub-object may be null, whether it is required or optional; an optional member that is null is not absent (SPEC.md section 3.2). A null member is found at step 4: record 0 keeps its position and record 1 is valid, except for a null seq, which leaves record 0 without a position, so record 1 is unknown (seq_gap). A null profile also makes the profile state invalid. A null inside an array of strings, at any depth, is a wrong type found at decode level (step 3): record 0 takes no part in the chain and record 1 is unknown. Records 0 and 1: producer null (step 4, record 1 valid). Records 2 and 3: seq null (step 4 without a position, record 1 unknown). Records 4 and 5: profile null (step 4, record 1 valid). Records 6 and 7: context null (step 4, record 1 valid). Records 8 and 9: producer.kind null (step 4, record 1 valid). Records 10 and 11: time.recorded_at null (step 4, record 1 valid). Records 12 and 13: actor.auth null (step 4, record 1 valid). Records 14 and 15: policy.id null (step 4, record 1 valid). Records 16 and 17: signature.alg null (step 4, record 1 valid). Records 18 and 19: redaction.method null (step 4, record 1 valid). Records 20 and 21: anchor.ref null (step 4, record 1 valid). Records 22 and 23: time.occurred_at null (step 4, record 1 valid). Records 24 and 25: time.read_at null (step 4, record 1 valid). Records 26 and 27: actor.id null (step 4, record 1 valid). Records 28 and 29: actor.roles null (step 4, record 1 valid). Records 30 and 31: policy.status null (step 4, record 1 valid). Records 32 and 33: policy.kind null (step 4, record 1 valid). Records 34 and 35: actor.roles with an array holding null (decode level, record 1 unknown). Records 36 and 37: actor.roles with an object holding null (decode level, record 1 unknown).",
+      "description": "null as the value of a member, each in a stream of two records: record 0 carries the null and is sealed over its own bytes, record 1 links to it. Every top-level member except payload and every member of every typed sub-object is set to null once. No member of the record other than payload, and no member of a typed sub-object, may be null, whether it is required or optional; an optional member that is null is not absent (SPEC.md section 3.2). A null member is found at step 4: record 0 keeps its position and record 1 is valid, except for a null stream_id or seq, which leaves record 0 without a position, so record 1 is unknown (seq_gap). A null profile also makes the profile state invalid. A null inside an array of strings, at any depth, is a wrong type found at decode level (step 3): record 0 takes no part in the chain and record 1 is unknown. Records 0 and 1: schema null (step 4, record 1 valid). Records 2 and 3: profile null (step 4, record 1 valid). Records 4 and 5: producer null (step 4, record 1 valid). Records 6 and 7: stream_id null (step 4 without a position, record 1 unknown). Records 8 and 9: seq null (step 4 without a position, record 1 unknown). Records 10 and 11: chain_restart null on a restart record (step 4, record 1 valid). Records 12 and 13: anchor_hash null on a restart record (step 4, record 0 is still a restart, record 1 valid). Records 14 and 15: prev_hash null (step 4, record 0 does not link to genesis (chain_break), record 1 valid). Records 16 and 17: event_type null (step 4, record 1 valid). Records 18 and 19: time null (step 4, record 1 valid). Records 20 and 21: actor null (step 4, record 1 valid). Records 22 and 23: policy null (step 4, record 1 valid). Records 24 and 25: correlation_id null (step 4, record 1 valid). Records 26 and 27: job_id null (step 4, record 1 valid). Records 28 and 29: decision_id null (step 4, record 1 valid). Records 30 and 31: redaction null (step 4, record 1 valid). Records 32 and 33: content_hash null (step 4, record 0 also hash_mismatch, record 1 valid). Records 34 and 35: chain_hash null (step 4, record 0 also hash_mismatch, record 1 cannot link to a null chain_hash (chain_break)). Records 36 and 37: signature null (step 4, record 1 valid). Records 38 and 39: anchor null (step 4, record 1 valid). Records 40 and 41: context null (step 4, record 1 valid). Records 42 and 43: producer.kind null (step 4, record 1 valid). Records 44 and 45: producer.id null (step 4, record 1 valid). Records 46 and 47: producer.version null (step 4, record 1 valid). Records 48 and 49: time.recorded_at null (step 4, record 1 valid). Records 50 and 51: time.occurred_at null (step 4, record 1 valid). Records 52 and 53: time.read_at null (step 4, record 1 valid). Records 54 and 55: time.source null (step 4, record 1 valid). Records 56 and 57: actor.auth null (step 4, record 1 valid). Records 58 and 59: actor.id null (step 4, record 1 valid). Records 60 and 61: actor.roles null (step 4, record 1 valid). Records 62 and 63: policy.id null (step 4, record 1 valid). Records 64 and 65: policy.version null (step 4, record 1 valid). Records 66 and 67: policy.hash null (step 4, record 1 valid). Records 68 and 69: policy.status null (step 4, record 1 valid). Records 70 and 71: policy.kind null (step 4, record 1 valid). Records 72 and 73: redaction.fields null (step 4, record 1 valid). Records 74 and 75: redaction.method null (step 4, record 1 valid). Records 76 and 77: signature.alg null (step 4, record 1 valid). Records 78 and 79: signature.key_id null (step 4, record 1 valid). Records 80 and 81: signature.sig null (step 4, record 1 valid). Records 82 and 83: anchor.kind null (step 4, record 1 valid). Records 84 and 85: anchor.ref null (step 4, record 1 valid). Records 86 and 87: actor.roles with an array holding null (decode level, record 1 unknown). Records 88 and 89: actor.roles with an object holding null (decode level, record 1 unknown).",
       "verdict": "invalid",
       "ok": false,
       "exit_code": 1,
-      "records": 38,
-      "restarts": 0,
+      "records": 90,
+      "restarts": 1,
       "findings": [
         {
           "index": 0,
@@ -1855,10 +1855,6 @@
           "class": "schema_invalid"
         },
         {
-          "index": 3,
-          "class": "seq_gap"
-        },
-        {
           "index": 4,
           "class": "schema_invalid"
         },
@@ -1867,8 +1863,16 @@
           "class": "schema_invalid"
         },
         {
+          "index": 7,
+          "class": "seq_gap"
+        },
+        {
           "index": 8,
           "class": "schema_invalid"
+        },
+        {
+          "index": 9,
+          "class": "seq_gap"
         },
         {
           "index": 10,
@@ -1879,8 +1883,16 @@
           "class": "schema_invalid"
         },
         {
+          "index": 12,
+          "class": "restart"
+        },
+        {
           "index": 14,
           "class": "schema_invalid"
+        },
+        {
+          "index": 14,
+          "class": "chain_break"
         },
         {
           "index": 16,
@@ -1919,19 +1931,135 @@
           "class": "schema_invalid"
         },
         {
+          "index": 32,
+          "class": "hash_mismatch"
+        },
+        {
           "index": 34,
           "class": "schema_invalid"
         },
         {
+          "index": 34,
+          "class": "hash_mismatch"
+        },
+        {
           "index": 35,
-          "class": "seq_gap"
+          "class": "chain_break"
         },
         {
           "index": 36,
           "class": "schema_invalid"
         },
         {
-          "index": 37,
+          "index": 38,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 40,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 42,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 44,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 46,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 48,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 50,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 52,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 54,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 56,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 58,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 60,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 62,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 64,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 66,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 68,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 70,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 72,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 74,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 76,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 78,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 80,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 82,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 84,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 86,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 87,
+          "class": "seq_gap"
+        },
+        {
+          "index": 88,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 89,
           "class": "seq_gap"
         }
       ],
@@ -1939,7 +2067,59 @@
         "invalid",
         "valid",
         "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
         "unknown",
+        "invalid",
+        "unknown",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
         "invalid",
         "valid",
         "invalid",
@@ -1978,9 +2158,61 @@
       "profile_states": [
         "none",
         "none",
-        "none",
-        "none",
         "invalid",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
         "none",
         "none",
         "none",

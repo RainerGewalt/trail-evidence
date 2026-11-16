@@ -649,7 +649,7 @@ def _nonempty(v: Any) -> bool:
 
 
 def validate_structure(record: dict, seq: Optional[SeqInfo] = None) -> list:
-    """Structural checks (SPEC.md section 6.3, step 3). Returns messages."""
+    """Structural checks (SPEC.md section 6.3, step 4). Returns messages."""
     if seq is None:
         seq = parse_seq(record)
     problems: list = []

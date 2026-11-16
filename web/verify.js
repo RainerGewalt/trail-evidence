@@ -814,7 +814,7 @@
     return problems;
   }
 
-  /** Structural checks (SPEC.md section 6.3, step 3). Returns messages. */
+  /** Structural checks (SPEC.md section 6.3, step 4). Returns messages. */
   function validateStructure(record, seq) {
     if (!seq) seq = parseSeq(record, null);
     const problems = [];

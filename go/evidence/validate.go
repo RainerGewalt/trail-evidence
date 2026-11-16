@@ -50,6 +50,22 @@ var knownMembers = enum(
 	"decision_id", "context", "redaction", "anchor", "profile",
 )
 
+// typedObjects lists the typed sub-objects and their member names (SPEC.md
+// section 3.3), in the order of the specification. The names must match the
+// json tags of Producer, Time, Actor, Policy, Signature, Redaction and Anchor.
+var typedObjects = []struct {
+	name    string
+	members map[string]bool
+}{
+	{"producer", enum("kind", "id", "version")},
+	{"time", enum("recorded_at", "occurred_at", "read_at", "source")},
+	{"actor", enum("auth", "id", "roles")},
+	{"policy", enum("id", "version", "hash", "status", "kind")},
+	{"signature", enum("alg", "key_id", "sig")},
+	{"redaction", enum("fields", "method")},
+	{"anchor", enum("kind", "ref")},
+}
+
 func enum(vals ...string) map[string]bool {
 	m := make(map[string]bool, len(vals))
 	for _, v := range vals {
@@ -116,11 +132,73 @@ func foreignSchema(obj map[string]json.RawMessage) (string, bool) {
 	return s, true
 }
 
-// decodeRecord parses raw strictly into a Record. Unknown members anywhere in
-// the typed part of the record are an error, as are type mismatches. seq is
-// not decoded here: parseSeq reads it from the raw member, so that a
-// malformed seq is a structural problem of an otherwise readable record.
-func decodeRecord(raw []byte) (*Record, error) {
+// memberNameError lists the member names of a record that SPEC.md section 3
+// does not define, as "unknown member" problems.
+type memberNameError struct {
+	problems []string
+}
+
+func (e *memberNameError) Error() string {
+	return strings.Join(e.problems, "; ")
+}
+
+// checkMemberNames compares the member names of the record (obj, as read by
+// decodeObject) and of its typed sub-objects exactly with the defined names
+// (SPEC.md section 6.3, step 3): code point for code point, after escape
+// decoding, without case folding. encoding/json matches struct fields
+// case-insensitively and with Unicode folding, so without this check
+// "Kind" or U+212A KELVIN SIGN + "ind" would decode into producer.kind, and
+// of two such members the last would win. payload and context are
+// free-form and not checked. A typed member that is not an object is left
+// to the typed decoder, which reports its type.
+func checkMemberNames(obj map[string]json.RawMessage) error {
+	var problems []string
+	var top []string
+	for k := range obj {
+		if !knownMembers[k] {
+			top = append(top, k)
+		}
+	}
+	sort.Strings(top)
+	for _, k := range top {
+		problems = append(problems, fmt.Sprintf("unknown member %q", k))
+	}
+	for _, t := range typedObjects {
+		raw, ok := obj[t.name]
+		if !ok {
+			continue
+		}
+		var sub map[string]json.RawMessage
+		if err := json.Unmarshal(raw, &sub); err != nil {
+			continue
+		}
+		var unknown []string
+		for k := range sub {
+			if !t.members[k] {
+				unknown = append(unknown, k)
+			}
+		}
+		sort.Strings(unknown)
+		for _, k := range unknown {
+			problems = append(problems, fmt.Sprintf("unknown member %q", t.name+"."+k))
+		}
+	}
+	if len(problems) > 0 {
+		return &memberNameError{problems: problems}
+	}
+	return nil
+}
+
+// decodeRecord parses raw strictly into a Record; obj holds the top-level
+// members of raw as read by decodeObject. A member name that is not defined
+// anywhere in the typed part of the record is an error (checkMemberNames),
+// as are type mismatches. seq is not decoded here: parseSeq reads it from
+// the raw member, so that a malformed seq is a structural problem of an
+// otherwise readable record.
+func decodeRecord(raw []byte, obj map[string]json.RawMessage) (*Record, error) {
+	if err := checkMemberNames(obj); err != nil {
+		return nil, err
+	}
 	type plain Record
 	var r Record
 	aux := struct {

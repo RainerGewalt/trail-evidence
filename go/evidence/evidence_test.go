@@ -421,6 +421,67 @@ func TestVerifyRecordSchemaChecks(t *testing.T) {
 	}
 }
 
+// TestMemberNamesAreExact: a member name that differs from a defined one
+// only in case or by Unicode folding is an unknown member. The record is
+// schema_invalid at decode level (no decoded record, no hashes checked), and
+// each unknown name is reported once.
+func TestMemberNamesAreExact(t *testing.T) {
+	vf := loadVectors(t)
+	var compact bytes.Buffer
+	if err := json.Compact(&compact, vf.Vectors[0].Record); err != nil {
+		t.Fatal(err)
+	}
+	base := compact.String()
+	kelvin, longS, backslash := string(rune(0x212A)), string(rune(0x017F)), string(rune(0x5C))
+	mutate := func(from, to string) []byte {
+		if strings.Count(base, from) != 1 {
+			t.Fatalf("mutation %q does not apply once", from)
+		}
+		return []byte(strings.Replace(base, from, to, 1))
+	}
+	sig := `"signature":{"alg":"ed25519","key_id":"k","sig":"a",`
+	cases := []struct {
+		name string
+		raw  []byte
+		want string
+	}{
+		{"case variant after", mutate(`"kind":"other"`, `"kind":"other","Kind":"broker"`), `unknown member "producer.Kind"`},
+		{"case variant before", mutate(`"auth":"none"`, `"AUTH":"broker-authenticated","auth":"none"`), `unknown member "actor.AUTH"`},
+		{"case variant alone", mutate(`"source":"system"`, `"Source":"system"`), `unknown member "time.Source"`},
+		{"kelvin sign", mutate(`"kind":"other"`, `"kind":"other","`+kelvin+`ind":"broker"`), `unknown member "producer.` + kelvin + `ind"`},
+		{"kelvin sign escaped", mutate(`"kind":"other"`, `"`+backslash+`u212aind":"broker","kind":"other"`), `unknown member "producer.` + kelvin + `ind"`},
+		{"long s", mutate(`"source":"system"`, `"source":"system","`+longS+`ource":"tsa"`), `unknown member "time.` + longS + `ource"`},
+		{"policy id", mutate(`"id":"none"`, `"id":"none","ID":"prod"`), `unknown member "policy.ID"`},
+		{"signature sig", mutate(`"payload":`, sig+`"Sig":"b"},"payload":`), `unknown member "signature.Sig"`},
+		{"redaction", mutate(`"payload":`, `"redaction":{"fields":[],"method":"m","Method":"n"},"payload":`), `unknown member "redaction.Method"`},
+		{"anchor", mutate(`"payload":`, `"anchor":{"kind":"tsa","ref":"r","Ref":"s"},"payload":`), `unknown member "anchor.Ref"`},
+		{"top level", mutate(`"schema":`, `"Payload":{},"schema":`), `unknown member "Payload"`},
+		{"top level long s", mutate(`"schema":`, `"`+longS+`eq":"7","schema":`), `unknown member "` + longS + `eq"`},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			c := evidence.CheckRecord(tc.raw)
+			if c.Record != nil {
+				t.Errorf("record decoded, want no decoded record")
+			}
+			if c.State != evidence.StateInvalid || len(c.Findings) != 1 || c.Findings[0].Class != evidence.ClassSchemaInvalid {
+				t.Fatalf("state %s, findings %+v; want one schema_invalid", c.State, c.Findings)
+			}
+			if n := strings.Count(c.Findings[0].Message, tc.want); n != 1 {
+				t.Errorf("message %q names %s %d times, want once", c.Findings[0].Message, tc.want, n)
+			}
+		})
+	}
+	// Control: the unmodified record, and a payload whose names differ only
+	// in case, decode.
+	if c := evidence.CheckRecord([]byte(base)); c.Record == nil || c.State != evidence.StateValid {
+		t.Errorf("control: state %s, findings %+v", c.State, c.Findings)
+	}
+	if c := evidence.CheckRecord(mutate(`"payload":{`, `"payload":{"A":0,"`+kelvin+`":0,`)); c.Record == nil {
+		t.Errorf("payload names are free-form, got findings %+v", c.Findings)
+	}
+}
+
 func TestCanonicalizeEdgeCases(t *testing.T) {
 	cases := map[string]string{
 		`{"b":1.0,"a":1e21}`:           `{"a":1e+21,"b":1}`,

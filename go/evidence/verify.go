@@ -5,9 +5,11 @@ import (
 	"bytes"
 	"crypto/ed25519"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math/big"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -304,9 +306,18 @@ func CheckRecord(raw []byte) RecordCheck {
 		return c
 	}
 	c.seq = parseSeq(obj)
-	rec, err := decodeRecord(raw)
+	rec, err := decodeRecord(raw, obj)
 	if err != nil {
-		problems := append([]string{err.Error()}, validateStructure(obj, nil, c.seq)...)
+		problems := []string{err.Error()}
+		var names *memberNameError
+		if errors.As(err, &names) {
+			problems = names.problems
+		}
+		for _, p := range validateStructure(obj, nil, c.seq) {
+			if !slices.Contains(problems, p) {
+				problems = append(problems, p)
+			}
+		}
 		c.Findings = []Finding{schemaFinding(problems)}
 		c.State = StateInvalid
 		return c

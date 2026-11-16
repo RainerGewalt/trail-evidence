@@ -662,6 +662,14 @@ def validate_structure(record: dict, seq: Optional[SeqInfo] = None) -> list:
     for k in sorted(record):
         if k != "payload" and record[k] is None:
             add(f'member "{k}" must not be null')
+    # The members of the typed sub-objects must not be null either, required
+    # or optional (SPEC.md section 3.2): a null optional member is not absent.
+    for name in _OBJECT_MEMBERS:
+        sub = record.get(name)
+        if isinstance(sub, dict):
+            for k in sorted(sub):
+                if sub[k] is None:
+                    add(f'member "{name}.{k}" must not be null')
     for name, allowed in _OBJECT_MEMBERS.items():
         if name in record and record[name] is not None:
             if not isinstance(record[name], dict):

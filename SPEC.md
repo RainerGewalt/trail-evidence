@@ -363,7 +363,13 @@ For each non-empty line, in file order:
    non-object `producer`, a non-string `profile`) or an unknown member
    appears in the top-level object or in a typed sub-object, report
    `schema_invalid` and **skip the record**: it is `invalid` and takes no
-   part in steps 4 to 8. `seq` is not checked here.
+   part in steps 4 to 8. `seq` is not checked here. Member names are
+   compared exactly, code point for code point after their escapes are
+   decoded, with the names defined in section 3: a name that differs from
+   a defined one only in case (`Kind`, `AUTH`) or by a Unicode folding
+   equivalent (U+212A KELVIN SIGN for `k`, U+017F LATIN SMALL LETTER LONG S
+   for `s`) is an unknown member. `payload` and `context` are free-form;
+   their member names are not checked here.
 4. **Schema.** Report every other structural violation (3.1 to 3.4, 4.2
    invariants) as one `schema_invalid` finding, including a missing, `null`
    or malformed `seq`. A `seq` written as a JSON number of the allowed form
@@ -669,7 +675,7 @@ when it meets producer conformance and in addition
    without read permission), exits with 2 and prints no report, also with
    `allow incomplete` (6.4).
 
-Three cases are named here because implementations most often get them
+Four cases are named here because implementations most often get them
 wrong, and all are mandatory. The first two are part of the vector
 `jcs-edge-cases`:
 
@@ -687,6 +693,17 @@ wrong, and all are mandatory. The first two are part of the vector
   `seq_mismatch`, which comparing doubles cannot see; "0" after
   "18446744073709551615" is a `seq_mismatch`, which 64-bit arithmetic that
   wraps around does not see.
+- **Exact member names.** Member names of the top-level object and of the
+  typed sub-objects are compared exactly (6.3, step 3; fixtures
+  `member-name-case.jsonl`, `member-name-fold.jsonl`,
+  `member-name-skip.jsonl` and `member-name-signature.jsonl`, with the
+  positive control `member-name-controls.jsonl`). A name that differs from
+  a defined one only in case or by Unicode folding is an unknown member:
+  the record is `schema_invalid` and takes no part in the chain, also when
+  it carries the defined member as well and when the variant names
+  `signature.sig`. A decoder that matches names case-insensitively, as
+  some JSON libraries do for typed objects by default, reads one of the two
+  members and drops the other.
 
 A claim of conformance names the suite revision it was tested against: a
 release tag or a commit of this repository. New vectors and fixtures within

@@ -439,10 +439,11 @@ notices, errors and state per vector, reports exactly the findings and the
 state and profile state of every record listed in
 `testdata/streams/expected.json` for every case, with its verdict and exit
 code (some with `--allow-incomplete` or `--require-known-profiles`), and
-handles the profiles in `profiles/`. Three cases are mandatory by name: the
+handles the profiles in `profiles/`. Four cases are mandatory by name: the
 integer 2^53+1 (canonicalises to `9007199254740992`, notice
 `number_precision`), member sorting by UTF-16 code units (U+1F680 before
-U+FF01), and `seq` arithmetic beyond 2^53 and at 2^64 - 1.
+U+FF01), `seq` arithmetic beyond 2^53 and at 2^64 - 1, and member names
+compared exactly, without case folding (the `member-name-*` fixtures).
 
 To check another implementation, give `scripts/conformance.sh` the command
 that runs it:

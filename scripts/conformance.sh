@@ -70,6 +70,11 @@ MANDATORY = {
 MANDATORY_STREAMS = {
     "seq-decimal.jsonl": "seq compared as integers beyond 2^53 and up to 2^64 - 1",
     "seq-decimal-mismatch.jsonl": "repeated seq beyond 2^53 and seq 0 after 2^64 - 1 are seq_mismatch",
+    "member-name-case.jsonl": "member names in typed sub-objects are compared exactly: a case variant is schema_invalid",
+    "member-name-fold.jsonl": "member names are not Unicode-folded: KELVIN SIGN and LONG S variants are schema_invalid",
+    "member-name-skip.jsonl": "a record with a case or fold variant of a member name takes no part in the chain",
+    "member-name-signature.jsonl": "a case or fold variant of signature.sig is schema_invalid, with and without a key",
+    "member-name-controls.jsonl": "every defined sub-object member, and case pairs in payload and context, stay valid",
 }
 
 

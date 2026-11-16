@@ -1266,6 +1266,461 @@
       ]
     },
     {
+      "file": "member-name-controls.jsonl",
+      "description": "Positive control for the member-name fixtures. Records 0 to 6 each carry every defined member of one typed sub-object (producer, time, actor, policy, signature, redaction, anchor), each in its own stream. Record 7 has payload members that differ only in case or by Unicode folding (kind, Kind, KIND, U+212A KELVIN SIGN + \"ind\", source, U+017F LONG S + \"ource\", auth, AUTH), record 8 the same in context. Payload and context are free-form: these are distinct names. Every record is valid.",
+      "verdict": "valid",
+      "ok": true,
+      "exit_code": 0,
+      "records": 9,
+      "restarts": 0,
+      "findings": [],
+      "states": [
+        "valid",
+        "valid",
+        "valid",
+        "valid",
+        "valid",
+        "valid",
+        "valid",
+        "valid",
+        "valid"
+      ],
+      "profile_states": [
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    {
+      "file": "member-name-case.jsonl",
+      "description": "Member names that differ from a defined name only in case, in every typed sub-object: producer.Kind, time.Source, actor.AUTH, policy.ID, signature.Sig, redaction.Method, anchor.Ref. Three records per sub-object, each in its own stream and sealed over its own bytes: the variant after the defined member (records 0, 3, ...), before it (1, 4, ...) and instead of it (2, 5, ...). Member names are compared exactly (SPEC.md section 6.3, step 3): every record is schema_invalid and has no position.",
+      "verdict": "invalid",
+      "ok": false,
+      "exit_code": 1,
+      "records": 21,
+      "restarts": 0,
+      "findings": [
+        {
+          "index": 0,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 1,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 2,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 3,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 4,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 5,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 6,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 7,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 8,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 9,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 10,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 11,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 12,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 13,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 14,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 15,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 16,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 17,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 18,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 19,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 20,
+          "class": "schema_invalid"
+        }
+      ],
+      "states": [
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid"
+      ],
+      "profile_states": [
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    {
+      "file": "member-name-fold.jsonl",
+      "description": "Member names that are folding equivalents of a defined name: U+212A KELVIN SIGN for \"k\" (producer.kind, policy.kind, signature.key_id, anchor.kind) and U+017F LATIN SMALL LETTER LONG S for \"s\" (time.source, actor.roles, policy.status, signature.sig, redaction.fields). Two records per name, each in its own stream and sealed over its own bytes: the variant written as UTF-8 after the defined member, and written as a \\u escape before it. Names are compared exactly after their escapes are decoded, without Unicode folding: every record is schema_invalid and has no position.",
+      "verdict": "invalid",
+      "ok": false,
+      "exit_code": 1,
+      "records": 18,
+      "restarts": 0,
+      "findings": [
+        {
+          "index": 0,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 1,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 2,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 3,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 4,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 5,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 6,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 7,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 8,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 9,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 10,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 11,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 12,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 13,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 14,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 15,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 16,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 17,
+          "class": "schema_invalid"
+        }
+      ],
+      "states": [
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid"
+      ],
+      "profile_states": [
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    {
+      "file": "member-name-skip.jsonl",
+      "description": "Three streams of four records. Record 1 of each carries a member name that differs from a defined one only in case or by folding: actor.AUTH next to actor.auth (stream s), Payload next to payload at the top level (stream t), U+017F LONG S + \"eq\" next to seq at the top level (stream u). Each is sealed over its own bytes and record 2 links to it. An unknown member makes a record schema_invalid at decode level, and such a record takes no part in the chain (SPEC.md section 6.3, step 3): record 1 is invalid, record 2 links to a record the chain does not have (seq_gap, unknown), record 3 is valid relative to it (after_unknown).",
+      "verdict": "invalid",
+      "ok": false,
+      "exit_code": 1,
+      "records": 12,
+      "restarts": 0,
+      "findings": [
+        {
+          "index": 1,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 2,
+          "class": "seq_gap"
+        },
+        {
+          "index": 3,
+          "class": "after_unknown"
+        },
+        {
+          "index": 5,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 6,
+          "class": "seq_gap"
+        },
+        {
+          "index": 7,
+          "class": "after_unknown"
+        },
+        {
+          "index": 9,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 10,
+          "class": "seq_gap"
+        },
+        {
+          "index": 11,
+          "class": "after_unknown"
+        }
+      ],
+      "states": [
+        "valid",
+        "invalid",
+        "unknown",
+        "valid",
+        "valid",
+        "invalid",
+        "unknown",
+        "valid",
+        "valid",
+        "invalid",
+        "unknown",
+        "valid"
+      ],
+      "profile_states": [
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    {
+      "file": "member-name-signature.jsonl",
+      "description": "Signed records, each in its own stream, verified with the test public key and --require-signatures. Record 0 is correctly signed and valid. Record 1 carries a signature by another key under sig and the valid one under Sig, record 2 the valid one under Sig before the other key's under sig, record 3 the other key's under sig and the valid one under U+017F LONG S + \"ig\", record 4 the valid one under Sig only. A verifier that matches names case-insensitively verifies whichever it keeps. Names are compared exactly: records 1 to 4 are schema_invalid at decode level, take no part in the chain and are not counted as signed or unsigned.",
+      "pubkey": "../keys/test-ed25519.pub",
+      "require_signatures": true,
+      "verdict": "invalid",
+      "ok": false,
+      "exit_code": 1,
+      "records": 5,
+      "restarts": 0,
+      "findings": [
+        {
+          "index": 1,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 2,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 3,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 4,
+          "class": "schema_invalid"
+        }
+      ],
+      "states": [
+        "valid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid"
+      ],
+      "profile_states": [
+        "none",
+        "none",
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    {
+      "file": "member-name-signature.jsonl",
+      "description": "The same journal without a key: records 1 to 4 are schema_invalid on their own, whatever their signatures say.",
+      "verdict": "invalid",
+      "ok": false,
+      "exit_code": 1,
+      "records": 5,
+      "restarts": 0,
+      "findings": [
+        {
+          "index": 1,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 2,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 3,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 4,
+          "class": "schema_invalid"
+        }
+      ],
+      "states": [
+        "valid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid"
+      ],
+      "profile_states": [
+        "none",
+        "none",
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    {
       "file": "tail-truncated.jsonl",
       "description": "The first two of the four records of examples/transfer-worker.jsonl: the last two were cut off. The remaining records still link to each other, so the journal is valid. Nothing in a journal shows that records are missing at its end (SPEC.md section 6.6).",
       "verdict": "valid",

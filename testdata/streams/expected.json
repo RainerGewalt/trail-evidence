@@ -1838,6 +1838,211 @@
       ]
     },
     {
+      "file": "nested-null.jsonl",
+      "description": "null as the value of a member, each in a stream of two records: record 0 carries the null and is sealed over its own bytes, record 1 links to it. No member of the record or of a typed sub-object may be null, whether it is required or optional; an optional member that is null is not absent (SPEC.md section 3.2). A null member is found at step 4: record 0 keeps its position and record 1 is valid, except for a null seq, which leaves record 0 without a position, so record 1 is unknown (seq_gap). A null profile also makes the profile state invalid. A null inside an array of strings, at any depth, is a wrong type found at decode level (step 3): record 0 takes no part in the chain and record 1 is unknown. Records 0 and 1: producer null (step 4, record 1 valid). Records 2 and 3: seq null (step 4 without a position, record 1 unknown). Records 4 and 5: profile null (step 4, record 1 valid). Records 6 and 7: context null (step 4, record 1 valid). Records 8 and 9: producer.kind null (step 4, record 1 valid). Records 10 and 11: time.recorded_at null (step 4, record 1 valid). Records 12 and 13: actor.auth null (step 4, record 1 valid). Records 14 and 15: policy.id null (step 4, record 1 valid). Records 16 and 17: signature.alg null (step 4, record 1 valid). Records 18 and 19: redaction.method null (step 4, record 1 valid). Records 20 and 21: anchor.ref null (step 4, record 1 valid). Records 22 and 23: time.occurred_at null (step 4, record 1 valid). Records 24 and 25: time.read_at null (step 4, record 1 valid). Records 26 and 27: actor.id null (step 4, record 1 valid). Records 28 and 29: actor.roles null (step 4, record 1 valid). Records 30 and 31: policy.status null (step 4, record 1 valid). Records 32 and 33: policy.kind null (step 4, record 1 valid). Records 34 and 35: actor.roles with an array holding null (decode level, record 1 unknown). Records 36 and 37: actor.roles with an object holding null (decode level, record 1 unknown).",
+      "verdict": "invalid",
+      "ok": false,
+      "exit_code": 1,
+      "records": 38,
+      "restarts": 0,
+      "findings": [
+        {
+          "index": 0,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 2,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 3,
+          "class": "seq_gap"
+        },
+        {
+          "index": 4,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 6,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 8,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 10,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 12,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 14,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 16,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 18,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 20,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 22,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 24,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 26,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 28,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 30,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 32,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 34,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 35,
+          "class": "seq_gap"
+        },
+        {
+          "index": 36,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 37,
+          "class": "seq_gap"
+        }
+      ],
+      "states": [
+        "invalid",
+        "valid",
+        "invalid",
+        "unknown",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "valid",
+        "invalid",
+        "unknown",
+        "invalid",
+        "unknown"
+      ],
+      "profile_states": [
+        "none",
+        "none",
+        "none",
+        "none",
+        "invalid",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    {
+      "file": "nested-null-controls.jsonl",
+      "description": "Positive control for nested-null.jsonl, each a stream of two records: payload null (records 0 and 1), null at several depths inside payload (2 and 3) and inside context (4 and 5). payload may be null, and inside payload and context null is free. Record 1 of every pair leaves every optional member absent. Every record is valid.",
+      "verdict": "valid",
+      "ok": true,
+      "exit_code": 0,
+      "records": 6,
+      "restarts": 0,
+      "findings": [],
+      "states": [
+        "valid",
+        "valid",
+        "valid",
+        "valid",
+        "valid",
+        "valid"
+      ],
+      "profile_states": [
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    {
       "file": "tail-truncated.jsonl",
       "description": "The first two of the four records of examples/transfer-worker.jsonl: the last two were cut off. The remaining records still link to each other, so the journal is valid. Nothing in a journal shows that records are missing at its end (SPEC.md section 6.6).",
       "verdict": "valid",

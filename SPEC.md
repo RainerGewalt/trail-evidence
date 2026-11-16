@@ -118,6 +118,14 @@ No other top-level members are allowed. Unknown members in the top-level
 object or in `producer`, `time`, `actor`, `policy`, `signature`, `redaction`
 or `anchor` make a record invalid. `payload` and `context` are free.
 
+A member of the record other than `payload`, and a member of a typed
+sub-object (3.3), MUST NOT be `null`, whether it is required or optional:
+an optional member that is `null` is not absent, and the record is
+`schema_invalid` (6.3, step 4). `payload` MAY be `null` (4.3), and inside
+`payload` and `context` `null` is free. A `null` inside an array of strings
+(`actor.roles`, `redaction.fields`), at any depth, is a wrong type (6.3,
+step 3).
+
 ### 3.3 Typed sub-objects
 
 `producer`

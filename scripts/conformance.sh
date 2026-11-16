@@ -77,6 +77,8 @@ MANDATORY_STREAMS = {
     "member-name-controls.jsonl": "every defined sub-object member, and case pairs in payload and context, stay valid",
     "nested-types.jsonl": "a null in an array of strings is a decode error; an empty timestamp, status or missing redaction.fields is not",
     "nested-types-controls.jsonl": "empty arrays of strings and every typed member set stay valid",
+    "nested-null.jsonl": "null as the value of any member of the record or of a typed sub-object, required or optional, is schema_invalid",
+    "nested-null-controls.jsonl": "null as payload and inside payload and context stays valid",
 }
 
 

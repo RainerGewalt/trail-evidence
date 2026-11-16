@@ -294,6 +294,26 @@ func validateStructure(obj map[string]json.RawMessage, r *Record, seq seqInfo) [
 	for _, k := range nulls {
 		add("member %q must not be null", k)
 	}
+	// The members of the typed sub-objects must not be null either,
+	// required or optional (SPEC.md section 3.2). encoding/json decodes a
+	// null member into its zero value, which the checks below would take
+	// for an absent optional member.
+	for _, t := range typedObjects {
+		var sub map[string]json.RawMessage
+		if err := json.Unmarshal(obj[t.name], &sub); err != nil {
+			continue
+		}
+		var subNulls []string
+		for k, v := range sub {
+			if isNull(v) {
+				subNulls = append(subNulls, k)
+			}
+		}
+		sort.Strings(subNulls)
+		for _, k := range subNulls {
+			add("member %q must not be null", t.name+"."+k)
+		}
+	}
 	if _, ok := obj["schema"]; ok && r.Schema != Schema {
 		add("schema must be %q, got %q", Schema, r.Schema)
 	}

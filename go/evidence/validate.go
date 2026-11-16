@@ -132,6 +132,42 @@ func foreignSchema(obj map[string]json.RawMessage) (string, bool) {
 	return s, true
 }
 
+// stringLists names the members of typed sub-objects that are arrays of
+// strings (SPEC.md section 3.3).
+var stringLists = map[string][]string{"actor": {"roles"}, "redaction": {"fields"}}
+
+// isNull reports whether the raw JSON value is null.
+func isNull(v json.RawMessage) bool {
+	return string(bytes.TrimSpace(v)) == "null"
+}
+
+// isStringArray reports whether the raw JSON value is an array whose
+// elements are all strings.
+func isStringArray(v json.RawMessage) bool {
+	var items []json.RawMessage
+	if err := json.Unmarshal(v, &items); err != nil || items == nil {
+		return false
+	}
+	for _, it := range items {
+		if t := bytes.TrimSpace(it); len(t) == 0 || t[0] != '"' {
+			return false
+		}
+	}
+	return true
+}
+
+// hasMember reports whether the typed sub-object name of obj has the member
+// key with a value other than null. A typed decoder cannot tell a missing
+// member from an empty string, so presence is read from the raw member.
+func hasMember(obj map[string]json.RawMessage, name, key string) bool {
+	var sub map[string]json.RawMessage
+	if err := json.Unmarshal(obj[name], &sub); err != nil {
+		return false
+	}
+	v, ok := sub[key]
+	return ok && !isNull(v)
+}
+
 // memberNameError lists the member names of a record that SPEC.md section 3
 // does not define, as "unknown member" problems.
 type memberNameError struct {
@@ -181,6 +217,15 @@ func checkMemberNames(obj map[string]json.RawMessage) error {
 		sort.Strings(unknown)
 		for _, k := range unknown {
 			problems = append(problems, fmt.Sprintf("unknown member %q", t.name+"."+k))
+		}
+		// An array of strings must hold strings only. encoding/json
+		// decodes a null element into "", so it is checked here, as
+		// the Python and JavaScript decode gates do. null for the
+		// whole array passes this gate.
+		for _, k := range stringLists[t.name] {
+			if v, ok := sub[k]; ok && !isNull(v) && !isStringArray(v) {
+				problems = append(problems, fmt.Sprintf("%s.%s must be an array of strings", t.name, k))
+			}
 		}
 	}
 	if len(problems) > 0 {
@@ -282,10 +327,10 @@ func validateStructure(obj map[string]json.RawMessage, r *Record, seq seqInfo) [
 		if !recordedAtPattern.MatchString(r.Time.RecordedAt) {
 			add("time.recorded_at must be RFC 3339 UTC with at least millisecond precision and a Z suffix")
 		}
-		if r.Time.OccurredAt != "" && !timestampPattern.MatchString(r.Time.OccurredAt) {
+		if hasMember(obj, "time", "occurred_at") && !timestampPattern.MatchString(r.Time.OccurredAt) {
 			add("time.occurred_at must be RFC 3339 UTC with a Z suffix")
 		}
-		if r.Time.ReadAt != "" && !timestampPattern.MatchString(r.Time.ReadAt) {
+		if hasMember(obj, "time", "read_at") && !timestampPattern.MatchString(r.Time.ReadAt) {
 			add("time.read_at must be RFC 3339 UTC with a Z suffix")
 		}
 		if !timeSources[r.Time.Source] {
@@ -305,7 +350,7 @@ func validateStructure(obj map[string]json.RawMessage, r *Record, seq seqInfo) [
 		if !hashPattern.MatchString(r.Policy.Hash) {
 			add("policy.hash does not match sha256:<64 hex>")
 		}
-		if r.Policy.Status != "" && !policyStates[r.Policy.Status] {
+		if hasMember(obj, "policy", "status") && !policyStates[r.Policy.Status] {
 			add("policy.status %q is not a known state", r.Policy.Status)
 		}
 	}
@@ -347,6 +392,9 @@ func validateStructure(obj map[string]json.RawMessage, r *Record, seq seqInfo) [
 	if r.Redaction != nil {
 		if r.Redaction.Method == "" {
 			add("redaction.method must not be empty")
+		}
+		if r.Redaction.Fields == nil {
+			add("redaction.fields must be an array")
 		}
 		for _, f := range r.Redaction.Fields {
 			if !jsonPointer.MatchString(f) {

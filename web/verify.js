@@ -828,6 +828,14 @@
     for (const k of sortedKeys(record)) {
       if (k !== "payload" && record[k] === null) add("member " + q(k) + " must not be null");
     }
+    // The members of the typed sub-objects must not be null either, required
+    // or optional (SPEC.md section 3.2): a null optional member is not absent.
+    for (const name of Object.keys(OBJECT_MEMBERS)) {
+      if (!has(record, name) || !isObj(record[name])) continue;
+      for (const k of sortedKeys(record[name])) {
+        if (record[name][k] === null) add("member " + q(name + "." + k) + " must not be null");
+      }
+    }
     for (const name of Object.keys(OBJECT_MEMBERS)) {
       if (has(record, name) && record[name] !== null) {
         if (!isObj(record[name])) {

@@ -44,6 +44,16 @@ func Sign(r *Record, priv ed25519.PrivateKey, keyID string) error {
 	return nil
 }
 
+// decodeSig decodes the sig member of a signature: base64url without
+// padding and nothing else. The base64 decoder skips carriage returns and
+// line feeds, so a sig that holds one is rejected first.
+func decodeSig(s string) ([]byte, error) {
+	if strings.ContainsAny(s, "\r\n") {
+		return nil, fmt.Errorf("line break in sig")
+	}
+	return base64.RawURLEncoding.DecodeString(s)
+}
+
 // VerifySignature checks sig over the ASCII bytes of chainHash.
 func VerifySignature(pub ed25519.PublicKey, chainHash string, sig *Signature) error {
 	if sig == nil {
@@ -55,7 +65,7 @@ func VerifySignature(pub ed25519.PublicKey, chainHash string, sig *Signature) er
 	if len(pub) != ed25519.PublicKeySize {
 		return fmt.Errorf("invalid public key length %d", len(pub))
 	}
-	raw, err := base64.RawURLEncoding.DecodeString(sig.Sig)
+	raw, err := decodeSig(sig.Sig)
 	if err != nil {
 		return fmt.Errorf("signature is not base64url without padding: %w", err)
 	}

@@ -2275,6 +2275,90 @@
       ]
     },
     {
+      "file": "signature-encoding.jsonl",
+      "description": "signature.sig is exactly 86 base64url characters (SPEC.md section 5). All four records are signed with the TEST KEY, each in its own stream. Record 0 is valid. After the tenth character of its sig, record 1 has a line feed (written \\n), record 2 a carriage return (\\r) and record 3 both; a base64 decoder that skips line breaks still reads the 64 signature bytes. With the key: records 1 to 3 are schema_invalid and signature_invalid.",
+      "pubkey": "../keys/test-ed25519.pub",
+      "require_signatures": true,
+      "verdict": "invalid",
+      "ok": false,
+      "exit_code": 1,
+      "records": 4,
+      "restarts": 0,
+      "findings": [
+        {
+          "index": 1,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 1,
+          "class": "signature_invalid"
+        },
+        {
+          "index": 2,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 2,
+          "class": "signature_invalid"
+        },
+        {
+          "index": 3,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 3,
+          "class": "signature_invalid"
+        }
+      ],
+      "states": [
+        "valid",
+        "invalid",
+        "invalid",
+        "invalid"
+      ],
+      "profile_states": [
+        "none",
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    {
+      "file": "signature-encoding.jsonl",
+      "description": "The same journal without a key: signatures are not checked, records 1 to 3 are schema_invalid.",
+      "verdict": "invalid",
+      "ok": false,
+      "exit_code": 1,
+      "records": 4,
+      "restarts": 0,
+      "findings": [
+        {
+          "index": 1,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 2,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 3,
+          "class": "schema_invalid"
+        }
+      ],
+      "states": [
+        "valid",
+        "invalid",
+        "invalid",
+        "invalid"
+      ],
+      "profile_states": [
+        "none",
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    {
       "file": "tail-truncated.jsonl",
       "description": "The first two of the four records of examples/transfer-worker.jsonl: the last two were cut off. The remaining records still link to each other, so the journal is valid. Nothing in a journal shows that records are missing at its end (SPEC.md section 6.6).",
       "verdict": "valid",

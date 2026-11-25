@@ -638,6 +638,7 @@ func buildStreams(priv ed25519.PrivateKey) []StreamCase {
 	cases = append(cases, buildMemberNameStreams(priv)...)
 	cases = append(cases, buildNestedTypeStreams()...)
 	cases = append(cases, buildNestedNullStreams(priv)...)
+	cases = append(cases, buildSigEncodingStreams(priv)...)
 	cases = append(cases, buildLimitStreams()...)
 	cases = append(cases, buildEmptyStreams()...)
 	return cases

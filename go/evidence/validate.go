@@ -2,7 +2,6 @@ package evidence
 
 import (
 	"bytes"
-	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"regexp"
@@ -405,7 +404,7 @@ func validateStructure(obj map[string]json.RawMessage, r *Record, seq seqInfo) [
 		if r.Signature.KeyID == "" {
 			add("signature.key_id must not be empty")
 		}
-		if sig, err := base64.RawURLEncoding.DecodeString(r.Signature.Sig); err != nil || len(sig) != 64 {
+		if sig, err := decodeSig(r.Signature.Sig); err != nil || len(sig) != 64 {
 			add("signature.sig must be base64url without padding of a 64-byte Ed25519 signature")
 		}
 	}

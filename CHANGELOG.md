@@ -29,6 +29,11 @@ before.
   whether it is required or optional. A null optional member of `time`,
   `actor` or `policy` is now `schema_invalid` at step 4 in all three
   verifiers; before, all three read it as absent and accepted the record.
+- **`signature.sig` is exactly 86 base64url characters** (`SPEC.md`
+  section 5). In the Go verifier and the Action, a `sig` with a carriage
+  return or line feed in it is `schema_invalid` and, with a key,
+  `signature_invalid`, as in Python and the browser verifier. Before, Go
+  skipped the line break and verified the signature.
 - **Go canonicalisation** sorts the members of an object once
   (`go/internal/jcs`, derived from `gowebpki/jcs` v1.0.1). The output is
   byte for byte the same; the time no longer grows quadratically with the

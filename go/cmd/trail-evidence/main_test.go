@@ -56,6 +56,36 @@ func TestVerifyCommand(t *testing.T) {
 	}
 }
 
+// TestVerifyFlagForms: the --name=value form names the same flags as the
+// separate form. An unknown name and a boolean value other than true or
+// false are usage errors, never ignored.
+func TestVerifyFlagForms(t *testing.T) {
+	stripped := "../../../testdata/streams/signatures-stripped.jsonl"
+	pub := "../../../testdata/keys/test-ed25519.pub"
+	cases := []struct {
+		name string
+		args []string
+		want int
+	}{
+		{"separate form", []string{"verify", stripped, "--pubkey", pub, "--require-signatures"}, 1},
+		{"=true", []string{"verify", stripped, "--pubkey=" + pub, "--require-signatures=true"}, 1},
+		{"=false", []string{"verify", stripped, "--pubkey", pub, "--require-signatures=false"}, 0},
+		{"=1 is not a boolean", []string{"verify", stripped, "--pubkey", pub, "--require-signatures=1"}, 2},
+		{"=TRUE is not a boolean", []string{"verify", stripped, "--pubkey", pub, "--require-signatures=TRUE"}, 2},
+		{"misspelled name with a value", []string{"verify", stripped, "--pubkey", pub, "--require-signature=true"}, 2},
+		{"unknown name with a value", []string{"verify", stripped, "--bogus=1"}, 2},
+		{"--json=true", []string{"verify", stripped, "--json=true"}, 0},
+		{"--allow-incomplete=yes", []string{"verify", "../../../testdata/streams/seq-gap.jsonl", "--allow-incomplete=yes"}, 2},
+		{"--allow-incomplete=true", []string{"verify", "../../../testdata/streams/seq-gap.jsonl", "--allow-incomplete=true"}, 0},
+	}
+	for _, c := range cases {
+		var out, errb bytes.Buffer
+		if code := run(c.args, &out, &errb); code != c.want {
+			t.Errorf("%s: exit %d, want %d (%s)", c.name, code, c.want, strings.TrimSpace(errb.String()))
+		}
+	}
+}
+
 func TestVectorsCommand(t *testing.T) {
 	var out, errb bytes.Buffer
 	if code := run([]string{"vectors"}, &out, &errb); code != 0 {

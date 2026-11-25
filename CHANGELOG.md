@@ -37,6 +37,11 @@ before.
   index loop instead of a regular expression, so the time no longer grows
   quadratically with a run of white space inside the line. No verdict
   changes.
+- **Go CLI flags.** `--name=value` names the same flags as `--name value`:
+  an unknown name is a usage error (exit code 2), and a boolean flag takes
+  only `true` or `false`. Before, `verify` ignored an unknown or misspelled
+  flag written with `=`, and a boolean flag with any value other than
+  `true` (`--require-signatures=1`) was silently off.
 
 ## 0.2.2 - 2026-11-14
 

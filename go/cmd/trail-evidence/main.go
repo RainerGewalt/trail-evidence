@@ -113,7 +113,9 @@ vectors  prints the reference test vectors (testdata/vectors.json).
 }
 
 // splitArgs separates positional arguments from --flags, so flags may follow
-// the file name as the README shows them.
+// the file name as the README shows them. A flag is written --name or
+// --name=value; the value form names the same flags, and a boolean flag
+// takes only true or false there.
 func splitArgs(args []string) (positional []string, flags map[string]string, err error) {
 	flags = map[string]string{}
 	for i := 0; i < len(args); i++ {
@@ -124,7 +126,18 @@ func splitArgs(args []string) (positional []string, flags map[string]string, err
 		}
 		name := strings.TrimLeft(a, "-")
 		if eq := strings.IndexByte(name, '='); eq >= 0 {
-			flags[name[:eq]] = name[eq+1:]
+			value := name[eq+1:]
+			name = name[:eq]
+			switch name {
+			case "pubkey":
+			case "json", "require-signatures", "allow-incomplete", "require-known-profiles":
+				if value != "true" && value != "false" {
+					return nil, nil, fmt.Errorf("--%s takes true or false, got %q", name, value)
+				}
+			default:
+				return nil, nil, fmt.Errorf("unknown flag --%s", name)
+			}
+			flags[name] = value
 			continue
 		}
 		switch name {

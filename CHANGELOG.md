@@ -34,6 +34,12 @@ before.
   return or line feed in it is `schema_invalid` and, with a key,
   `signature_invalid`, as in Python and the browser verifier. Before, Go
   skipped the line break and verified the signature.
+- **Python: patterns cover the whole string.** A `seq`, `event_type`,
+  timestamp, hash, `profile` or `schema` value that ends in a line feed is
+  not well-formed. Before, the Python verifier accepted one line feed at the
+  end of such a value: it passed records that Go and the browser verifier
+  report as `schema_invalid`, and it took a `schema` value ending in a line
+  feed for the name of another format (`outside_scope`).
 - **Go canonicalisation** sorts the members of an object once
   (`go/internal/jcs`, derived from `gowebpki/jcs` v1.0.1). The output is
   byte for byte the same; the time no longer grows quadratically with the

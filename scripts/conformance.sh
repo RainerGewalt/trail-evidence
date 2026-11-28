@@ -80,6 +80,7 @@ MANDATORY_STREAMS = {
     "nested-null.jsonl": "null as the value of any member of the record or of a typed sub-object, required or optional, is schema_invalid",
     "nested-null-controls.jsonl": "null as payload and inside payload and context stays valid",
     "signature-encoding.jsonl": "signature.sig is exactly 86 base64url characters: a line break inside it is schema_invalid, with and without a key",
+    "pattern-trailing-newline.jsonl": "patterns cover the whole string: a value that ends in a line feed is schema_invalid",
 }
 
 

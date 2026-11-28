@@ -136,7 +136,7 @@ class Registry:
         self.raw: Dict[str, bytes] = {}
         self._compiled: Dict[str, _Node] = {}
         for pid, raw in schemas.items():
-            if not PROFILE_RE.match(pid):
+            if not PROFILE_RE.fullmatch(pid):
                 raise ValueError(f"profile id {pid!r} is not <name>/<major>")
             self.raw[pid] = raw
             self._compiled[pid] = compile_schema(json.loads(raw.decode("utf-8")))
@@ -166,14 +166,14 @@ def _load_package_registry() -> Registry:
     if not base.is_dir():
         return Registry(schemas)
     for name_dir in base.iterdir():
-        if not name_dir.is_dir() or not _NAME_RE.match(name_dir.name):
+        if not name_dir.is_dir() or not _NAME_RE.fullmatch(name_dir.name):
             continue
         for f in name_dir.iterdir():
             fname = f.name
             if not fname.endswith(".schema.json"):
                 continue
             major = fname[: -len(".schema.json")]
-            if _MAJOR_RE.match(major):
+            if _MAJOR_RE.fullmatch(major):
                 schemas[f"{name_dir.name}/{major}"] = f.read_bytes()
     return Registry(schemas)
 

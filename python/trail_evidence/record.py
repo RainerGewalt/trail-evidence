@@ -343,7 +343,7 @@ def seal(record: dict, prev_hash: str) -> dict:
     seq = record.get("seq")
     if isinstance(seq, int) and not isinstance(seq, bool) and 0 <= seq <= MAX_SEQ:
         record["seq"] = str(seq)
-    elif not (isinstance(seq, str) and SEQ_RE.match(seq) and int(seq) <= MAX_SEQ):
+    elif not (isinstance(seq, str) and SEQ_RE.fullmatch(seq) and int(seq) <= MAX_SEQ):
         raise ValueError(f"seq must be an integer or decimal string from 0 to {MAX_SEQ}, got {seq!r}")
     if "payload" not in record:
         raise ValueError("payload is required (use None for an empty payload)")
@@ -584,7 +584,7 @@ def parse_seq(record: dict) -> SeqInfo:
         text, legacy = getattr(v, "literal", str(v)), True
     else:
         return SeqInfo(present=True)
-    if not SEQ_RE.match(text):
+    if not SEQ_RE.fullmatch(text):
         return SeqInfo(present=True)
     value = int(text)
     if value > MAX_SEQ:
@@ -595,7 +595,7 @@ def parse_seq(record: dict) -> SeqInfo:
 def foreign_schema(record: dict) -> Optional[str]:
     """The schema name when the record names another format or major version."""
     s = record.get("schema")
-    if isinstance(s, str) and s != SCHEMA and SCHEMA_ID_RE.match(s):
+    if isinstance(s, str) and s != SCHEMA and SCHEMA_ID_RE.fullmatch(s):
         return s
     return None
 
@@ -691,19 +691,19 @@ def validate_structure(record: dict, seq: Optional[SeqInfo] = None) -> list:
         add("stream_id must not be empty")
     if seq.present and not seq.ok and record.get("seq") is not None:
         add(f'seq must be a decimal string from "0" to "{MAX_SEQ}" without sign, leading zeros or fraction, got {record["seq"]!r}')
-    if "profile" in record and record["profile"] is not None and not (_is_str(record["profile"]) and PROFILE_RE.match(record["profile"])):
+    if "profile" in record and record["profile"] is not None and not (_is_str(record["profile"]) and PROFILE_RE.fullmatch(record["profile"])):
         add(f"profile {record['profile']!r} is not of the form <name>/<major>")
-    if "prev_hash" in record and not (_is_str(record["prev_hash"]) and HASH_RE.match(record["prev_hash"])):
+    if "prev_hash" in record and not (_is_str(record["prev_hash"]) and HASH_RE.fullmatch(record["prev_hash"])):
         add("prev_hash does not match sha256:<64 hex>")
-    if "event_type" in record and not (_is_str(record["event_type"]) and EVENT_TYPE_RE.match(record["event_type"])):
+    if "event_type" in record and not (_is_str(record["event_type"]) and EVENT_TYPE_RE.fullmatch(record["event_type"])):
         add(f"event_type {record.get('event_type')!r} is not of the form <domain>.<noun>.<verb>")
     t = record.get("time")
     if isinstance(t, dict):
         ra = t.get("recorded_at")
-        if not (_is_str(ra) and RECORDED_AT_RE.match(ra)):
+        if not (_is_str(ra) and RECORDED_AT_RE.fullmatch(ra)):
             add("time.recorded_at must be RFC 3339 UTC with at least millisecond precision and a Z suffix")
         for k in ("occurred_at", "read_at"):
-            if t.get(k) is not None and not (_is_str(t[k]) and TIMESTAMP_RE.match(t[k])):
+            if t.get(k) is not None and not (_is_str(t[k]) and TIMESTAMP_RE.fullmatch(t[k])):
                 add(f"time.{k} must be RFC 3339 UTC with a Z suffix")
         if t.get("source") not in TIME_SOURCES:
             add(f"time.source {t.get('source')!r} is not a known source")
@@ -719,12 +719,12 @@ def validate_structure(record: dict, seq: Optional[SeqInfo] = None) -> list:
             add("policy.id must not be empty")
         if not _nonempty(pol.get("version")):
             add("policy.version must not be empty")
-        if not (_is_str(pol.get("hash")) and HASH_RE.match(pol["hash"])):
+        if not (_is_str(pol.get("hash")) and HASH_RE.fullmatch(pol["hash"])):
             add("policy.hash does not match sha256:<64 hex>")
         if pol.get("status") is not None and pol["status"] not in POLICY_STATES:
             add(f"policy.status {pol['status']!r} is not a known state")
     for k in ("content_hash", "chain_hash"):
-        if k in record and not (_is_str(record[k]) and HASH_RE.match(record[k])):
+        if k in record and not (_is_str(record[k]) and HASH_RE.fullmatch(record[k])):
             add(f"{k} does not match sha256:<64 hex>")
     has_restart = "chain_restart" in record
     has_anchor = "anchor_hash" in record
@@ -736,7 +736,7 @@ def validate_structure(record: dict, seq: Optional[SeqInfo] = None) -> list:
         add("anchor_hash is only allowed together with chain_restart")
     if has_anchor:
         ah = record["anchor_hash"]
-        if not (_is_str(ah) and HASH_RE.match(ah)):
+        if not (_is_str(ah) and HASH_RE.fullmatch(ah)):
             add("anchor_hash does not match sha256:<64 hex>")
         elif has_restart and record.get("prev_hash") != ah:
             add("restart record must carry anchor_hash as prev_hash")
@@ -761,7 +761,7 @@ def validate_structure(record: dict, seq: Optional[SeqInfo] = None) -> list:
             add("redaction.fields must be an array")
         else:
             for f in fields:
-                if not (_is_str(f) and JSON_POINTER_RE.match(f)):
+                if not (_is_str(f) and JSON_POINTER_RE.fullmatch(f)):
                     add(f"redaction.fields entry {f!r} is not a JSON pointer")
     anc = record.get("anchor")
     if isinstance(anc, dict):
@@ -844,7 +844,7 @@ def _check_profile(record: dict):
     if "profile" not in record:
         return None, PROFILE_NONE, None
     pid = record["profile"]
-    if not (_is_str(pid) and PROFILE_RE.match(pid)):
+    if not (_is_str(pid) and PROFILE_RE.fullmatch(pid)):
         return (pid if _is_str(pid) else None), INVALID, None
     known, problems = _profiles.REGISTRY.validate(pid, record.get("payload"), "payload" in record)
     if not known:

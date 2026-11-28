@@ -2359,6 +2359,65 @@
       ]
     },
     {
+      "file": "pattern-trailing-newline.jsonl",
+      "description": "The patterns of seq, event_type, timestamps, hashes, profile and schema cover the whole string. Each record is the only one of its stream. Record 0 is valid. Each other record is sealed over its own bytes with a line feed (written \\n) at the end of one value: record 1 seq, record 2 event_type, record 3 time.recorded_at, record 4 time.occurred_at, record 5 policy.hash, record 6 profile, record 7 schema (\"other.format/2\\n\", which is therefore not the name of another format). Each is schema_invalid; record 1 has no usable seq and so no position, and the profile state of record 6 is invalid, because its profile is malformed. A pattern matcher whose end anchor also matches before a final line feed lets these values pass.",
+      "verdict": "invalid",
+      "ok": false,
+      "exit_code": 1,
+      "records": 8,
+      "restarts": 0,
+      "findings": [
+        {
+          "index": 1,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 2,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 3,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 4,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 5,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 6,
+          "class": "schema_invalid"
+        },
+        {
+          "index": 7,
+          "class": "schema_invalid"
+        }
+      ],
+      "states": [
+        "valid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid"
+      ],
+      "profile_states": [
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "invalid",
+        "none"
+      ]
+    },
+    {
       "file": "tail-truncated.jsonl",
       "description": "The first two of the four records of examples/transfer-worker.jsonl: the last two were cut off. The remaining records still link to each other, so the journal is valid. Nothing in a journal shows that records are missing at its end (SPEC.md section 6.6).",
       "verdict": "valid",

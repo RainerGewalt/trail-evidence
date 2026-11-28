@@ -25,7 +25,9 @@ vector and journal. The journals include a differential corpus of malformed
 and edge-case input, each case one on which the verifiers once disagreed or
 a verdict is easy to misread: duplicate member names at every depth, member
 names that differ from a defined one only in case or by Unicode folding,
-`null` as the value of an optional member, data after the object, lines
+`null` as the value of an optional member, a line break inside
+`signature.sig`, a line feed at the end of a pattern-checked value, data
+after the object, lines
 that are not UTF-8, nesting beyond 64 levels,
 unpaired surrogates, white space that is not JSON white space, an empty
 journal, and the documented limits (a journal cut off at its end, changed

@@ -6,6 +6,8 @@ tagged. Until then the record format is a draft and may change.
 
 ## Unreleased
 
+## 0.2.3 - 2026-11-29
+
 No hash changes: a journal whose records keep the rules below verifies as
 before.
 
